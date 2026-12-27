@@ -1,5 +1,17 @@
 import ReactGA from "react-ga4";
 
+// Analytics stays off until VITE_GA_MI is set.
+const measurementId: string | undefined = import.meta.env.VITE_GA_MI;
+
+export const initAnalytics = () => {
+  if (!measurementId) return;
+  ReactGA.initialize(measurementId, {
+    gaOptions: {
+      send_page_view: false,
+    },
+  });
+};
+
 // Types for different events
 type PageViewParams = {
   path: string;
@@ -43,6 +55,7 @@ const analyticsService = {
    * Track page views when route changes or when history state changes
    */
   trackPageView: ({ path, title, search }: PageViewParams) => {
+    if (!measurementId) return;
     ReactGA.send({
       hitType: "pageview",
       page: path,
@@ -60,6 +73,7 @@ const analyticsService = {
    * Track scroll events when user reaches bottom of page
    */
   trackScrollEvent: ({ pageTitle, value }: ScrollEventParams) => {
+    if (!measurementId) return;
     ReactGA.event({
       category: 'Scroll',
       action: 'scroll_to_bottom',
@@ -76,6 +90,7 @@ const analyticsService = {
    * Track outbound clicks when user clicks links to external domains
    */
   trackOutboundClick: ({ url, target, category = 'Outbound Link' }: OutboundClickParams) => {
+    if (!measurementId) return;
     ReactGA.event({
       category,
       action: 'click',
@@ -93,6 +108,7 @@ const analyticsService = {
    * Track search events when user performs searches
    */
   trackSearchEvent: ({ searchTerm, category = 'Site Search' }: SearchEventParams) => {
+    if (!measurementId) return;
     ReactGA.event({
       category,
       action: 'search',
@@ -108,6 +124,7 @@ const analyticsService = {
    * Track form interactions when users interact with forms
    */
   trackFormEvent: ({ formName, formId, formStep, action }: FormEventParams) => {
+    if (!measurementId) return;
     ReactGA.event({
       category: 'Form',
       action: `form_${action}`,
@@ -125,6 +142,7 @@ const analyticsService = {
    * Track video events for embedded videos
    */
   trackVideoEvent: ({ videoTitle, action, progress }: VideoEventParams) => {
+    if (!measurementId) return;
     ReactGA.event({
       category: 'Video', 
       action: `video_${action}`,

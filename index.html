@@ -2,9 +2,43 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Applies the saved theme and language before first paint.
+      // Keep in step with ThemeContext.tsx and LanguageContext.tsx.
+      (function () {
+        try {
+          var root = document.documentElement;
+          var saved = localStorage.getItem("language");
+          var hebrew = saved ? saved === "he" : navigator.language.toLowerCase().indexOf("he") === 0;
+          if (localStorage.getItem("theme") === "dark") root.classList.add("dark");
+          if (!hebrew) return;
+          root.lang = "he";
+          root.dir = "rtl";
+          var font = document.createElement("link");
+          font.rel = "preload";
+          font.as = "font";
+          font.type = "font/woff2";
+          font.crossOrigin = "";
+          font.href = "/fonts/rubik-hebrew.woff2";
+          document.head.appendChild(font);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vite + React + TS</title>
+    <meta name="theme-color" content="#e8ebed" />
+    <meta name="description" content="Orel Chalfon builds web and mobile products end to end: database, server, web, mobile and motion, from one developer." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Orel Chalfon | Full-stack developer, web and mobile" />
+    <meta property="og:description" content="One developer. The whole line. Database, server, web, mobile and motion." />
+    <!-- Chat apps need full addresses here. Change both if the domain changes. -->
+    <meta property="og:url" content="https://ocdevfolio.netlify.app/" />
+    <meta property="og:image" content="https://ocdevfolio.netlify.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>Orel Chalfon | Full-stack developer, web and mobile</title>
   </head>
   <body>
     <div id="root"></div>

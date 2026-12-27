@@ -1,226 +1,238 @@
 {
   "meta": {
-    "title": "Orel Chalfon | Full Stack Developer",
-    "description": "Professional portfolio of Orel Chalfon, a Full Stack Developer specializing in MERN, C#/.NET, and SQL Server. Showcasing scalable applications, optimized UI/UX, and robust architectures.",
-    "keywords": "Full Stack, MERN, C#, .NET, SQL Server, Developer, Portfolio, UI/UX, Framer Motion",
-    "socialLinks": {
-      "linkedin": "https://www.linkedin.com/in/orelchalfon",
-      "github": "https://github.com/orelchalfon",
-      "twitter": "https://twitter.com/orelchalfon"
+    "home": {
+      "title": "Orel Chalfon | Full-stack developer, web and mobile",
+      "description": "Orel Chalfon builds web and mobile products end to end: database, server, web, mobile and motion, from one developer."
+    },
+    "services": {
+      "title": "Services | Orel Chalfon",
+      "description": "Full-stack development, backend, APIs, interfaces, motion, performance, consulting and maintenance from one developer."
+    },
+    "portfolio": {
+      "title": "Portfolio | Orel Chalfon",
+      "description": "Kasp, a live product by Orel Chalfon that teaches children to save."
+    },
+    "about": {
+      "title": "About | Orel Chalfon",
+      "description": "Orel Chalfon is a full-stack developer in Israel working with React, Node.js, C#/.NET, SQL Server, Supabase and React Native."
+    },
+    "contact": {
+      "title": "Contact | Orel Chalfon",
+      "description": "Tell Orel Chalfon about your project by form, email or phone."
+    },
+    "notFound": {
+      "title": "Page not found | Orel Chalfon",
+      "description": "This page does not exist."
     }
   },
   "nav": {
+    "label": "Main",
     "home": "Home",
     "services": "Services",
     "portfolio": "Portfolio",
     "about": "About",
-    "contact": "Contact"
+    "contact": "Contact",
+    "open": "Open menu",
+    "close": "Close menu",
+    "skip": "Skip to content",
+    "toDark": "Switch to dark theme",
+    "toLight": "Switch to light theme"
   },
-  "hero": {
-    "name": "Orel Chalfon",
-    "title": "MERN Stack Developer|(Mongo, Express, React, Node)",
-    "description": "I am a passionate Full Stack Developer specializing in the MERN stack, C#/.NET, and SQL Server. I build scalable applications with optimized UI/UX and robust architectures.",
-    "cta": {
-      "viewProjects": "View Projects",
-      "hireUs": "Contact Me"
+  "stops": {
+    "label": "Choose a stop to see what I use there",
+    "database": {
+      "name": "Database",
+      "tools": "Supabase, MongoDB, SQL Server"
     },
-    "tech": {
-      "react": "React.js",
-      "nodejs": "Node.js",
-      "typescript": "TypeScript",
-      "mongodb": "MongoDB",
-      "express": "Express.js",
-      "reactNative": "React Native",
-      "aspnet": "ASP.NET",
-      "mssql": "SQL Server"
+    "server": {
+      "name": "Server",
+      "tools": "Node.js, Express, C#/.NET"
+    },
+    "web": {
+      "name": "Web",
+      "tools": "React, TypeScript"
+    },
+    "mobile": {
+      "name": "Mobile",
+      "tools": "React Native, Expo"
+    },
+    "motion": {
+      "name": "Motion",
+      "tools": "Three.js, Framer Motion"
     }
   },
+  "hero": {
+    "line1": "One developer.",
+    "line2": "The whole line.",
+    "intro": "I'm Orel Chalfon. I build web and mobile products end to end, so you explain your idea once, to the person who writes the code.",
+    "ask": "Where does your project need to go?",
+    "placeholder": "An app, a website, a system…",
+    "cta": "Start with Orel"
+  },
+  "work": {
+    "title": "A live product I built",
+    "intro": "Kasp is online and open to families. The stops mark the parts I built.",
+    "all": "How Kasp works",
+    "served": "Stops on this project",
+    "notServed": "not on this project",
+    "live": "Open the live product",
+    "newTab": "opens in a new tab",
+    "kasp": {
+      "name": "Kasp",
+      "summary": "Families teach children to save, one task at a time.",
+      "detail": "Parents set tasks, children earn virtual coins, and a share of every reward goes to savings. It is in Hebrew, designed for the phone first, and runs in the browser.",
+      "status": "Live",
+      "caption": "From the live site.",
+      "alt": "Kasp home page in Hebrew, with a child's coin balance and a list of completed tasks",
+      "altPhone": "Kasp on a phone",
+      "stack": "React, Supabase, Cloudflare",
+      "features": [
+        {
+          "image": "savings",
+          "title": "Savings that happen by themselves",
+          "text": "A parent sets a percentage once. Coins arrive only after the parent approves the task, and that share goes straight to savings.",
+          "alt": "A finished task worth 10 coins waiting for approval: 9 go to the wallet and 1 to savings"
+        },
+        {
+          "image": "tutor",
+          "title": "A tutor that talks",
+          "text": "The child has a real voice conversation. The parent picks the topic and the personality, and can read the transcript afterwards.",
+          "alt": "The voice tutor, a round blue face, above a sample conversation about saving coins"
+        },
+        {
+          "image": "quiz",
+          "title": "Quizzes that earn coins",
+          "text": "Five questions matched to the child’s age and grade. A score of 80% earns coins, once per topic each day.",
+          "alt": "A maths question with four answers, passed for 5 coins"
+        },
+        {
+          "image": "goals",
+          "title": "A goal for every child",
+          "text": "Every child has a wallet, savings and goals of their own, with no limit on children in a family.",
+          "alt": "Two savings goals, a bicycle and a game, with progress bars"
+        }
+      ]
+    },
+    "stack": "Built with"
+  },
+  "timetable": {
+    "title": "What I can build for you",
+    "intro": "Take the whole route, or only the part you are missing.",
+    "stop": "Stop",
+    "what": "What I do",
+    "tools": "Tools",
+    "database": "Structure your data so the product stays correct as it grows.",
+    "server": "Build the APIs, sign-in and business rules, and connect the services you already use.",
+    "web": "Build responsive interfaces that work in Hebrew and English.",
+    "mobile": "Build apps for iPhone and Android from one codebase.",
+    "motion": "Add animation and 3D where they help people understand.",
+    "more": "See all services"
+  },
   "services": {
-    "title": "Services I Offer",
-    "additionalTitle": "Additional Services",
-    "mainServices": [
+    "title": "A whole product, or one part",
+    "intro": "Get on at any stop: start something new, or improve what you already have.",
+    "items": [
       {
-        "icon": "💻",
-        "title": "Full Stack Development",
-        "description": "Develop scalable applications using MERN, C#/.NET, and SQL Server."
+        "stop": "database",
+        "title": "Data design",
+        "description": "Structure your data in Supabase, MongoDB or SQL Server, so the product stays correct as it grows."
       },
       {
-        "icon": "🎨",
-        "title": "UI/UX Optimization",
-        "description": "Craft responsive and engaging user interfaces with smooth animations using Framer Motion."
+        "stop": "web",
+        "title": "Full-stack development",
+        "description": "A complete application, from the database to the screen, with MERN or C#/.NET and SQL Server."
       },
       {
-        "icon": "🎯",
-        "title": "Backend Engineering",
-        "description": "Design robust backend systems and APIs with Node.js, Express.js, C#, and ASP.NET."
+        "stop": "server",
+        "title": "Backend engineering",
+        "description": "Server systems and APIs with Node.js, Express, C# and ASP.NET."
       },
       {
-        "icon": "🎬",
-        "title": "Motion & Interaction",
-        "description": "Enhance user interactions with advanced animations and transitions."
+        "stop": "server",
+        "title": "API integration",
+        "description": "Connect your product to other systems, with secure and efficient data exchange."
       },
       {
-        "icon": "📸",
-        "title": "API Integration",
-        "description": "Integrate and optimize RESTful APIs for secure and efficient data exchange."
+        "stop": "web",
+        "title": "Interface improvement",
+        "description": "Make an existing interface clearer, responsive and easier to use."
       },
       {
-        "icon": "🎥",
-        "title": "Performance Optimization",
-        "description": "Optimize code, implement caching, and design scalable architectures for peak performance."
+        "stop": "mobile",
+        "title": "Mobile apps",
+        "description": "iPhone and Android apps from one codebase, with React Native and Expo."
+      },
+      {
+        "stop": "motion",
+        "title": "Motion and interaction",
+        "description": "Animation, transitions and 3D for the web, with a calm version for people who prefer less movement."
       }
     ],
+    "extraTitle": "Before and after the build",
     "consulting": {
-      "title": "Technical Consulting",
-      "description": "Providing expert guidance on scalable architectures, secure implementations, and technology strategy.",
-      "feature1": "Architecture Design",
-      "feature2": "Technology Strategy",
-      "feature3": "Performance Optimization"
+      "title": "Technical consulting",
+      "description": "Advice on architecture, technology choices and performance before you commit to a direction."
     },
     "maintenance": {
       "title": "Maintenance",
-      "description": "Continuous support and updates to keep your applications secure, performant, and scalable.",
-      "feature1": "24/7 Support",
-      "feature2": "Regular Updates",
-      "feature3": "Performance Monitoring"
+      "description": "Regular updates and performance checks that keep a live product secure and working."
+    },
+    "performance": {
+      "title": "Performance",
+      "description": "Find what is slow, then fix the code, the caching or the architecture behind it."
     }
   },
   "portfolio": {
-    "title": "My Portfolio",
-    "filter": {
-      "all": "All",
-      "web": "Web",
-      "mobile": "Mobile",
-      "design": "Design"
-    },
-    "featured": {
-      "title": "Featured Projects",
-      "project1": {
-        "title": "PlaceShare",
-        "description": "A full-stack MERN application with role-based authentication, secure file uploads, and interactive animations using Framer Motion."
-      },
-      "project2": {
-        "title": "Food Order App",
-        "description": "A responsive, modular application featuring efficient state management and dynamic API integration."
-      }
-    },
-    "viewProject": "View Project"
+    "title": "My work: Kasp",
+    "intro": "What it does, how it works, and which parts I built."
   },
   "about": {
-    "title": "About Orel Chalfon",
-    "description": "I am a passionate Full Stack Developer specializing in the MERN stack, C#/.NET, and SQL Server. I build scalable applications with optimized UI/UX and robust architectures.",
-    "stats": {
-      "years": "Years of Experience",
-      "clients": "Satisfied Clients",
-      "projects": "Projects Delivered",
-      "awards": "Certifications & Awards"
-    },
-    "mission": {
-      "title": "My Mission",
-      "description": "To leverage innovative technology and design to create impactful digital experiences that drive business growth."
-    },
-    "vision": {
-      "title": "My Vision",
-      "description": "To continuously evolve as a developer and set new standards in full stack development and digital innovation."
-    },
-    "team": {
-      "title": "Professional Network",
-      "member1": {
-        "name": "Dr. Eli Cohen",
-        "role": "Technical Advisor"
-      },
-      "member2": {
-        "name": "Sara Levi",
-        "role": "UX Consultant"
-      },
-      "member3": {
-        "name": "David Bar",
-        "role": "Software Architect"
-      }
-    }
+    "title": "I'm Orel Chalfon",
+    "p1": "A full-stack developer in Israel, also working under the name OCD{ev}. On this line, the driver is also the mechanic.",
+    "p2": "I work with React, Node.js, Express, MongoDB and Supabase, with C#/.NET and SQL Server, and with React Native for mobile. I build in Hebrew and English, and I treat right-to-left as a layout of its own.",
+    "home": "I'm a full-stack developer in Israel. The person who hears what you need also designs the data, writes the server and builds the screen.",
+    "photoAlt": "Orel Chalfon smiling, in a navy jacket and a white shirt",
+    "p3": "For you that means one conversation. The person who hears what you need also designs the data, writes the server and builds the screen.",
+    "linksTitle": "Find me elsewhere"
   },
   "contact": {
-    "title": "Contact Orel",
-    "phoneTitle": "Phone",
-    "emailTitle": "Email",
-    "addressTitle": "Address",
+    "title": "Tell me where you're going",
+    "intro": "A few lines about the project are enough to start.",
+    "directTitle": "Or contact me directly",
+    "email": "Email",
+    "phone": "Phone",
+    "address": "Address",
+    "map": "Open in Google Maps",
     "form": {
-      "name": "Your Name",
-      "email": "Your Email",
-      "message": "Your Message",
-      "submit": "Send Message"
-    }
+      "name": "Your name",
+      "emailField": "Your email",
+      "message": "About your project",
+      "submit": "Send message",
+      "sending": "Sending…",
+      "success": "Your message was sent. I'll reply to the email address you gave.",
+      "error": "Your message wasn't sent, and your text is still here. Try again, or email me at",
+      "required": "Fill in this field.",
+      "invalidEmail": "Enter an email address like name@example.com.",
+      "subjectLine": "Portfolio enquiry from"
+    },
+    "call": "Call",
+    "phoneValue": "+972 (52) 636-5123",
+    "addressValue": "Avney Hefez, IL 4486100"
   },
-  "testimonials": {
-    "title": "Testimonials",
-    "items": [
-      {
-        "name": "Client A",
-        "position": "CEO, Company A",
-        "testimonial": "Orel is an outstanding developer who delivers high-quality work on time."
-      },
-      {
-        "name": "Client B",
-        "position": "CTO, Company B",
-        "testimonial": "His technical expertise and problem-solving skills are top-notch."
-      }
-    ]
-  },
-  "blog": {
-    "title": "Latest Articles",
-    "items": [
-      {
-        "title": "Optimizing MERN Applications for Performance",
-        "date": "2024-04-15",
-        "excerpt": "Discover best practices for optimizing your MERN stack applications for speed and scalability."
-      },
-      {
-        "title": "Enhancing UI/UX with Framer Motion",
-        "date": "2024-03-10",
-        "excerpt": "Learn how to integrate smooth animations in your React applications using Framer Motion."
-      }
-    ]
-  },
-  "skills": {
-    "title": "Technical Expertise",
-    "subtitle": "Mastering modern technologies to create scalable and innovative solutions",
-    "categories": [
-      {
-        "title": "Frontend Development",
-        "skills": [
-          { "name": "React", "level": 95 },
-          { "name": "TypeScript", "level": 90 },
-          { "name": "Next.js", "level": 85 },
-          { "name": "Tailwind CSS", "level": 90 },
-          { "name": "Three.js", "level": 80 }
-        ]
-      },
-      {
-        "title": "Backend Development",
-        "skills": [
-          { "name": "Node.js", "level": 90 },
-          { "name": "ASP.NET", "level": 85 },
-          { "name": "Express", "level": 90 },
-          { "name": "MongoDB", "level": 85 },
-          { "name": "MSSQL", "level": 85 }
-        ]
-      },
-      {
-        "title": "Mobile & DevOps",
-        "skills": [
-          { "name": "React Native", "level": 85 },
-          { "name": "Docker", "level": 80 },
-          { "name": "Git", "level": 90 },
-          { "name": "CI/CD", "level": 85 },
-          { "name": "AWS", "level": 80 }
-        ]
-      }
-    ]
+  "footer": {
+    "line": "Full-stack developer, Israel",
+    "top": "Back to top"
   },
   "notFound": {
-    "title": "Page Not Found",
-    "description": "The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.",
-    "goBack": "Go Back",
-    "goHome": "Go Home"
-  }
+    "title": "This stop isn't on the line",
+    "description": "The page may have moved, or the address may be mistyped.",
+    "home": "Go to the home page",
+    "back": "Go back"
+  },
+  "error": {
+    "title": "This page didn't load",
+    "description": "Reload it, or go back to the home page.",
+    "reload": "Reload the page"
+  },
+  "loading": "Loading"
 }

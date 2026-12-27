@@ -1,44 +1,41 @@
-import React, { ReactNode, useEffect, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Component, ErrorInfo, ReactNode } from "react";
+import { useLanguage } from "../hooks/useLanguage";
 
-// class ErrorBoundary extends React.Component {
-//   constructor(props) {
-//     super(props);
-//     this.state = { hasError: false };
-//   }
+const ErrorPage = () => {
+  const { c } = useLanguage();
+  return (
+    <section className='page-head'>
+      <div className='shell'>
+        <h1 className='title-xl'>{c.error.title}</h1>
+        <p className='lede'>{c.error.description}</p>
+        <div className='actions'>
+          <button type='button' className='btn' onClick={() => window.location.reload()}>
+            {c.error.reload}
+          </button>
+          <a className='btn btn-quiet' href='/'>
+            {c.notFound.home}
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+};
 
-//   static getDerivedStateFromError(error) {
-//     return { hasError: true };
-//   }
+class ErrorBoundary extends Component<{ children: ReactNode; fallback?: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
 
-//   componentDidCatch(error, errorInfo) {
-//     console.error("Page error:", error, errorInfo);
-//   }
-
-//   render() {
-//     if (this.state.hasError) {
-//       return <Navigate to='/not-found' />;
-//     }
-
-//     return this.props.children;
-//   }
-// }
-
-const ErrorBoundary = ({ children }: { children: ReactNode }) => {
-  const [hasError, setHasError] = useState(false);
-  useEffect(() => {
-    const handleError = (event: ErrorEvent) => {
-      console.error("Page error:", event.error);
-      setHasError(true);
-    };
-
-    window.addEventListener("error", handleError);
-    return () => window.removeEventListener("error", handleError);
-  }, []);
-  if (hasError) {
-    return <Navigate to='/not-found' />;
+  static getDerivedStateFromError() {
+    return { failed: true };
   }
 
-  return children;
-};
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error("Page error:", error, info.componentStack);
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return this.props.fallback === undefined ? <ErrorPage /> : this.props.fallback;
+  }
+}
+
 export default ErrorBoundary;
