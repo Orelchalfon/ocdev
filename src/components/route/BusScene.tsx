@@ -3,7 +3,7 @@ import { MotionValue } from "framer-motion";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { RouteShape, sampleRoute } from "./geometry";
+import { handOver, RouteShape, sampleRoute } from "./geometry";
 
 /**
  * World units are CSS pixels. The ground plane is pitched by PITCH, so any point
@@ -155,9 +155,12 @@ interface SceneProps {
   /** Position along the line, 0 to 1. Everything that rides the line reads this. */
   travel: MotionValue<number>;
   scale: number;
+  /** How far before the end of the line the panel ends. */
+  edge: number;
+  wide: boolean;
 }
 
-const Drive = ({ route, travel, scale }: SceneProps) => {
+const Drive = ({ route, travel, scale, edge, wide }: SceneProps) => {
   const bus = useRef<THREE.Group>(null);
   const wheels = useRef<THREE.Group[]>([]);
   const { size, invalidate } = useThree();
@@ -181,6 +184,7 @@ const Drive = ({ route, travel, scale }: SceneProps) => {
     const bump = (Math.sin(at / 11) * 0.6 + Math.sin(at / 6.3) * 0.4) * shake.current;
 
     const { x, y, dx, dy } = sampleRoute(route, at);
+    bus.current.scale.setScalar(handOver(at - total + edge, scale, wide).size);
     bus.current.position.set(x - size.width / 2, bump * 2.6, (y - size.height / 2) / SIN);
     bus.current.rotation.set(0, -Math.atan2(dy / SIN, dx), Math.sin(at / 15) * 0.014 * shake.current);
     wheels.current.forEach((wheel) => (wheel.rotation.z -= moved / (14 * scale)));

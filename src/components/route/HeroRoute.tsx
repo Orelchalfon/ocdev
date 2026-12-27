@@ -1,9 +1,9 @@
-import { useReducedMotion, useSpring } from "framer-motion";
+import { MotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { stopIds } from "../../config/site";
 import { useLanguage } from "../../hooks/useLanguage";
 import ErrorBoundary from "../ErrorBoundary";
-import { buildRoute, drawRoad, follow, Point, RouteShape, sampleRoute } from "./geometry";
+import { buildRoute, drawRoad, follow, handOver, Point, RouteShape, sampleRoute } from "./geometry";
 import Road from "./Road";
 
 const BusScene = lazy(() => import("./BusScene"));
@@ -43,7 +43,14 @@ const standAt = (drawn: Drawn) =>
  * line and the bus are drawn from where the browser actually placed them, so
  * the same code serves both reading directions and every width.
  */
-const HeroRoute = ({ stage, onLeave }: { stage: HTMLElement | null; onLeave: (gone: boolean) => void }) => {
+interface HeroRouteProps {
+  stage: HTMLElement | null;
+  /** Told how much of the bus has driven off the panel, 0 to 1. */
+  gone: MotionValue<number>;
+  onLeave: (gone: boolean) => void;
+}
+
+const HeroRoute = ({ stage, gone, onLeave }: HeroRouteProps) => {
   const { c, other, language } = useLanguage();
   const still = useReducedMotion() ?? false;
   const dots = useRef<(HTMLSpanElement | null)[]>([]);
@@ -95,9 +102,9 @@ const HeroRoute = ({ stage, onLeave }: { stage: HTMLElement | null; onLeave: (go
           { x: last.x, y: box.height + TAIL.wide },
         ];
       } else {
-        // Turns down in the page gutter, where the rail picks the line up.
-        const inset = parseFloat(getComputedStyle(stage).paddingInlineEnd) / 2;
-        const rail = forward > 0 ? box.width - inset : inset;
+        // Turns down exactly over the road that continues below the panel.
+        const below = stage.parentElement?.querySelector(".pin-road")?.getBoundingClientRect();
+        const rail = below ? below.left + below.width / 2 - box.left : forward > 0 ? box.width - 16 : 16;
         corners = [
           { x: start, y: first.y },
           { x: rail, y: first.y },
@@ -172,14 +179,15 @@ const HeroRoute = ({ stage, onLeave }: { stage: HTMLElement | null; onLeave: (go
     if (!drawn) return;
     const { route, height, wide } = drawn;
     const total = route.lengths[route.lengths.length - 1];
-    // One bus at a time: on wide screens the next one waits until this one is out of sight.
-    const gone = total - (wide ? TAIL.wide - 88 : TAIL.narrow + 24);
-    const size = busScale(drawn) / STILL_SCALE;
+    const edge = total - (wide ? TAIL.wide : TAIL.narrow);
 
     const show = (place: number) => {
       const at = place * total;
       drawRoad(driven.current, place);
-      onLeave(at >= gone);
+      const leaving = handOver(at - edge, busScale(drawn), wide);
+      const size = leaving.size / STILL_SCALE;
+      gone.set(leaving.gone);
+      onLeave(leaving.gone === 1);
       if (picked === null) {
         let reached = 0;
         while (reached < route.stops.length - 1 && at >= route.stops[reached + 1] - 14) reached++;
@@ -196,7 +204,7 @@ const HeroRoute = ({ stage, onLeave }: { stage: HTMLElement | null; onLeave: (go
     };
     show(travel.get());
     return travel.on("change", show);
-  }, [drawn, picked, ready, travel, onLeave]);
+  }, [drawn, picked, ready, travel, gone, onLeave]);
 
   const choose = (index: number) => {
     pickedAt.current = { time: performance.now(), y: window.scrollY };
@@ -259,6 +267,8 @@ const HeroRoute = ({ stage, onLeave }: { stage: HTMLElement | null; onLeave: (go
                 route={drawn.route}
                 travel={travel}
                 scale={busScale(drawn)}
+                edge={drawn.wide ? TAIL.wide : TAIL.narrow}
+                wide={drawn.wide}
                 onReady={() => setReady(true)}
               />
             </Suspense>

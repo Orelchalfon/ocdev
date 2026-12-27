@@ -1,3 +1,4 @@
+import { useMotionValue } from "framer-motion";
 import { FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
 import ContactForm from "../components/contact/ContactForm";
@@ -24,6 +25,7 @@ const Home = () => {
 
   /** One bus: it leaves the hero as the line below takes over. */
   const [leaving, setLeaving] = useState(false);
+  const gone = useMotionValue(0);
 
   const start = (event: FormEvent) => {
     event.preventDefault();
@@ -32,7 +34,7 @@ const Home = () => {
   };
 
   /** Phones show the start panel above the stops, so the reading and Tab order follow. */
-  const route = <HeroRoute key='route' stage={hero} onLeave={setLeaving} />;
+  const route = <HeroRoute key='route' stage={hero} gone={gone} onLeave={setLeaving} />;
   const startPanel = (
     <div className='hero-foot' key='start'>
       <form className='start' onSubmit={start}>
@@ -76,7 +78,7 @@ const Home = () => {
       </section>
       </div>
 
-      <Rail running={leaving}>
+      <Rail running={leaving} arrived={gone}>
         <section className='band band-work' id='portfolio'>
           <div className='shell rail-shell'>
             <h2 className='title-lg'>{c.work.title}</h2>

@@ -101,3 +101,20 @@ export const follow = (x: number, xs: number[], ys: number[]) => {
 
 /** Height of the bus on screen as it rides the line down a page, as a share of the window. */
 export const RIDE_AT = 0.42;
+
+/**
+ * The bus leaves the first panel and the smaller one on the page road takes over.
+ * `past` is how far its middle is beyond the panel's edge, `scale` its usual size.
+ * It narrows to the other's width on the way, and the other shows by the share
+ * of this one that has gone, so the two read as a single bus.
+ */
+export const handOver = (past: number, scale: number, wide: boolean) => {
+  const small = Math.min(scale, (wide ? 50 : 25) / 66);
+  // How far the bus, drawn at an angle, reaches ahead of and behind its middle.
+  const [ahead, behind] = [48 * small, 118 * small];
+  // On phones it is narrow as soon as it turns down, since the road runs beside the screen's edge.
+  const [run, done] = wide ? [90, ahead] : [70, 100];
+  const near = Math.min(1, Math.max(0, (past + done + run) / run));
+  const gone = Math.min(1, Math.max(0, (past + ahead) / (ahead + behind)));
+  return { size: scale + (small - scale) * near * near * (3 - 2 * near), gone };
+};
