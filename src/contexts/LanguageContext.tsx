@@ -1,60 +1,46 @@
-import { createContext, ReactNode, useEffect, useState } from "react";
-import { en, he } from "../config/translation";
-import { Language, Translations } from "../types/translations";
+import { createContext, ReactNode, useCallback, useLayoutEffect, useMemo, useState } from "react";
+import { copy, Copy, Language } from "../config/translation";
 
 interface LanguageContextType {
   language: Language;
+  /** Copy for the current language. */
+  c: Copy;
+  /** Copy for the other language, used on the bilingual stop plates. */
+  other: Copy;
   toggleLanguage: () => void;
-  t: {
-    <T extends string>(key: string): T;
-    <T extends any[]>(key: string): T;
-  };
 }
 
-const defaultLanguage: Language = "en";
-
-const LanguageContext = createContext<LanguageContextType>({
-  language: defaultLanguage,
-  t: (key: string) => key,
-  toggleLanguage: () => {},
-});
-
-const translations: Record<Language, Translations> = { en, he };
+const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 const LanguageContextProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguage] = useState<Language>(() => {
-    const savedLanguage = localStorage.getItem("language") as Language;
-    return savedLanguage || defaultLanguage;
+    const saved = localStorage.getItem("language");
+    if (saved === "en" || saved === "he") return saved;
+    return navigator.language.toLowerCase().startsWith("he") ? "he" : "en";
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     localStorage.setItem("language", language);
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === "he" ? "rtl" : "ltr";
   }, [language]);
 
-  const toggleLanguage = () => {
-    setLanguage((prevLang) => (prevLang === "en" ? "he" : "en"));
-  };
-
-  // Function to translate keys
-  const t = <T,>(key: string): T => {
-    const value = key
-      .split(".")
-      .reduce(
-        (obj: unknown, key) =>
-          typeof obj === "object" && obj !== null
-            ? (obj as Record<string, unknown>)[key]
-            : undefined,
-        translations[language]
-      );
-
-    return (typeof value !== "undefined" ? value : key) as T;
-  };
-
-  return (
-    <LanguageContext.Provider value={{ language, toggleLanguage, t }}>
-      {children}
-    </LanguageContext.Provider>
+  const toggleLanguage = useCallback(
+    () => setLanguage((current) => (current === "en" ? "he" : "en")),
+    []
   );
+
+  const value = useMemo(
+    () => ({
+      language,
+      c: copy[language],
+      other: copy[language === "en" ? "he" : "en"],
+      toggleLanguage,
+    }),
+    [language, toggleLanguage]
+  );
+
+  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 };
 
 export { LanguageContextProvider as default, LanguageContext };

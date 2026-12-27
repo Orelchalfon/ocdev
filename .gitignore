@@ -24,3 +24,17 @@ dist-ssr
 *.sw?
 *.env
 .cursor
+handoff/
+
+# Internal work files, not part of the site
+.impeccable/
+.agent/
+.agents/
+.claude/
+.codex/
+.gemini/
+HANDOFF.md
+PRODUCT.md
+DESIGN.md
+*.webp.json
+*.tsbuildinfo

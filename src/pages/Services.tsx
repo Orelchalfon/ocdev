@@ -1,104 +1,67 @@
-import { motion } from "framer-motion";
-import ServicesComponent from "../components/Services";
+import { Link } from "react-router-dom";
+import PageMeta from "../components/PageMeta";
+import { StopId, stopIds } from "../config/site";
 import { useLanguage } from "../hooks/useLanguage";
-import { useTheme } from "../hooks/useTheme";
-import { ConsultingService } from "../types/translations";
 
 const Services = () => {
-  const { t } = useLanguage();
-  const { theme } = useTheme();
-
-  const additionalServices: ConsultingService[] = [
-    {
-      title: t("services.consulting.title") as string,
-      description: t("services.consulting.description") as string,
-      feature1: t("services.consulting.feature1") as string,
-      feature2: t("services.consulting.feature2") as string,
-      feature3: t("services.consulting.feature3") as string,
-    },
-    {
-      title: t("services.maintenance.title") as string,
-      description: t("services.maintenance.description") as string,
-      feature1: t("services.maintenance.feature1") as string,
-      feature2: t("services.maintenance.feature2") as string,
-      feature3: t("services.maintenance.feature3") as string,
-    },
-  ];
+  const { c } = useLanguage();
+  const { services } = c;
+  const byStop = stopIds
+    .map((id: StopId) => ({ id, items: services.items.filter((item) => item.stop === id) }))
+    .filter((group) => group.items.length);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      className='pt-28 '
-    >
-      <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
-        {/* Main Services */}
-        <ServicesComponent contained={false} />
+    <>
+      <PageMeta page='services' />
+      <section className='page-head services-head'>
+        <div className='joining-line' aria-hidden='true'><i /><i /></div>
+        <div className='shell'>
+          <h1 className='title-xl'>{services.title}</h1>
+          <p className='lede'>{services.intro}</p>
+        </div>
+      </section>
 
-        {/* Additional Services */}
-        <section className='mt-16 md:mt-24'>
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className='text-3xl md:text-4xl font-bold text-center mb-12 md:mb-16'
-          >
-            {t("services.additionalTitle") as string}
-          </motion.h2>
+      <section className='band band-plain'>
+        <div className='shell'>
+          <ol className='line-list'>
+            {byStop.map(({ id, items }) => (
+              <li key={id}>
+                <h2>{c.stops[id].name}</h2>
+                <div>
+                  {items.map((item) => (
+                    <div key={item.title} className='line-item'>
+                      <h3>{item.title}</h3>
+                      <p>{item.description}</p>
+                    </div>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
 
-          <div className='grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8'>
-            {additionalServices.map((service, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.2 }}
-                className={`p-8 rounded-2xl ${theme === "dark"
-                    ? "bg-gray-900/50 hover:bg-gray-800/50"
-                    : "bg-gray-100 hover:bg-gray-200"
-                  } transition-colors`}
-              >
-                <h3 className='text-2xl font-semibold mb-4'>{service.title}</h3>
-                <p
-                  className={`mb-6 ${theme === "dark" ? "text-gray-400" : "text-gray-600"
-                    }`}
-                >
-                  {service.description}
-                </p>
-                <ul className='space-y-3'>
-                  {[service.feature1, service.feature2, service.feature3].map(
-                    (feature, featureIndex) => (
-                      <li key={featureIndex} className='flex items-center'>
-                        <svg
-                          className='w-5 h-5 text-indigo-500 mr-3'
-                          fill='none'
-                          stroke='currentColor'
-                          viewBox='0 0 24 24'
-                        >
-                          <path
-                            strokeLinecap='round'
-                            strokeLinejoin='round'
-                            strokeWidth={2}
-                            d='M5 13l4 4L19 7'
-                          />
-                        </svg>
-                        <span
-                          className={
-                            theme === "dark" ? "text-gray-300" : "text-gray-700"
-                          }
-                        >
-                          {feature}
-                        </span>
-                      </li>
-                    )
-                  )}
-                </ul>
-              </motion.div>
+      <section className='band band-green'>
+        <div className='shell'>
+          <h2 className='title-lg'>{services.extraTitle}</h2>
+          <div className='pair'>
+            {[services.consulting, services.performance, services.maintenance].map((item) => (
+              <div key={item.title}>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+              </div>
             ))}
           </div>
-        </section>
-      </div>
-    </motion.div>
+        </div>
+      </section>
+
+      <section className='band band-end band-short'>
+        <div className='shell closing'>
+          <h2 className='title-lg'>{c.contact.title}</h2>
+          <Link className='btn' to='/contact'>{c.hero.cta}</Link>
+        </div>
+      </section>
+    </>
   );
 };
 

@@ -1,5 +1,5 @@
-import { motion } from "framer-motion";
-import { Suspense, lazy } from "react";
+import { MotionConfig } from "framer-motion";
+import { Suspense, useLayoutEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import {
   useOutboundClickTracking,
@@ -7,63 +7,47 @@ import {
   useScrollTracking,
   useSearchTracking,
 } from "../hooks/useAnalytics";
-import { useTheme } from "../hooks/useTheme";
-import Footer from "./Footer";
-import Navigation from "./Navigation/Navigation";
-
-// Lazy load non-critical components
-const ParticleField = lazy(() => import("./effects/ParticleField"));
+import { useLanguage } from "../hooks/useLanguage";
+import ErrorBoundary from "./ErrorBoundary";
+import ActionBar from "./layout/ActionBar";
+import Footer from "./layout/Footer";
+import Header from "./layout/Header";
 
 const Layout = () => {
-  const { theme } = useTheme();
-  const isDark = theme === "dark";
-  const location = useLocation();
+  const { c } = useLanguage();
+  const { pathname } = useLocation();
 
   usePageViewTracking();
   useScrollTracking();
   useOutboundClickTracking();
   useSearchTracking();
 
-  const pageVariants = {
-    initial: {
-      opacity: 0,
-      y: 20,
-    },
-    animate: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.4,
-      },
-    },
-    exit: {
-      opacity: 0,
-      y: -20,
-      transition: {
-        duration: 0.3,
-      },
-    },
-  };
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname]);
 
   return (
-    <div className={`min-h-screen ${isDark ? "dark" : ""}`}>
-      <Navigation />
-
-      {/* Lazy load particle effects */}
-      <Suspense
-        fallback={
-          <div className='fixed inset-0 -z-10 bg-gray-100 dark:bg-gray-900' />
-        }
-      >
-        <ParticleField />
-      </Suspense>
-
-      <main>
-        <Outlet />
+    <MotionConfig reducedMotion='user'>
+      <a className='skip' href='#main'>
+        {c.nav.skip}
+      </a>
+      <Header />
+      <main id='main' tabIndex={-1}>
+        <ErrorBoundary key={pathname}>
+          <Suspense
+            fallback={
+              <div className='loading' role='status'>
+                {c.loading}
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
+        </ErrorBoundary>
       </main>
-
       <Footer />
-    </div>
+      <ActionBar key={`bar${pathname}`} />
+    </MotionConfig>
   );
 };
 
