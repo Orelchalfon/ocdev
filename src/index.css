@@ -240,7 +240,8 @@
 
 /* ---------- Hero ---------- */
 .hero {
-  position: relative;
+  position: sticky;
+  top: min(var(--header), 100svh - var(--hero-h, 0px) - var(--frame));
   display: flex;
   flex-direction: column;
   min-height: max(41rem, calc(100svh - var(--header)));
@@ -328,6 +329,8 @@
   .stop:last-child { position: absolute; inset-inline-end: calc(var(--rail) - 1.625rem); inset-block-end: clamp(5rem, 13vh, 8rem); }
   .stop:last-child button { flex-direction: row-reverse; align-items: center; gap: 1rem; }
   .stop:last-child .stop-dot { margin: 0; }
+  /* A set height: the active plate grows, and the road must not move with it. */
+  .stops { box-sizing: border-box; flex: none; height: calc(clamp(4.5rem, 11vh, 7rem) + 1.75rem + 9.6rem); }
   .stop:last-child .plate-tools { max-width: 8rem; }
 }
 
@@ -352,7 +355,7 @@
 .rail { position: relative; }
 .rail-track {
   position: absolute;
-  inset-block: 0;
+  inset-block: -1px 0;
   inset-inline-end: calc(var(--rail) - var(--road) / 2);
   z-index: 1;
   width: var(--road);
@@ -360,8 +363,16 @@
 }
 .rail-track::before, .rail-fill { content: ""; position: absolute; inset-block: 0; inset-inline: calc((var(--road) - var(--road-in)) / 2); background: var(--road-base); }
 .rail-fill { background: var(--road-fill); transform: scaleY(0); transform-origin: top; will-change: transform; }
-/* Seen only through the round corner of the panel above, where it completes the road. */
-.rail-joint { display: none; }
+/* The first panel holds still while the bus calls at its stops. The road also runs
+   behind the panel, so it shows unbroken past the panel's edge and round corners. */
+.hero-pin { position: relative; --drive: 80svh; }
+.hero-pin::after { content: ""; display: block; height: var(--drive); }
+.pin-road {
+  --side: calc((var(--road) - var(--road-in)) / 2);
+  position: absolute; inset-block: calc(var(--drive) + 1px) 0; inset-inline-end: calc(var(--rail) - var(--road) / 2); z-index: -1; width: var(--road);
+  background: linear-gradient(90deg, var(--road-edge) var(--side), var(--road-base) var(--side) calc(100% - var(--side)), var(--road-edge) calc(100% - var(--side)));
+}
+.pin-road[data-driven="true"] { --road-base: var(--road-fill); }
 .rail-track::after {
   content: "";
   position: absolute;
@@ -523,10 +534,10 @@
 
 /* ---------- Narrow ---------- */
 @media (max-width: 999px) {
-  .hero { min-height: 0; padding-block: 1.75rem 1rem; }
+  .hero { min-height: calc(100svh - var(--header)); padding-block: 1.75rem 1rem; }
   .hero h1, [lang="he"] .hero h1 { font-size: clamp(2.1rem, 11.7vw, 6.5rem); line-height: 1.03; }
   [lang="he"] .hero h1 { font-size: clamp(2.4rem, 13vw, 8rem); }
-  .stops { order: 3; gap: 0; margin: 0; padding: 4.25rem 1.25rem 0 0; margin-inline-start: -0.5rem; }
+  .stops { order: 3; gap: 0; margin: auto 0 0; padding: 4.25rem 1.25rem 0 0; margin-inline-start: -0.5rem; }
   [dir="rtl"] .stops { padding: 4.25rem 0 0 1.25rem; }
   .stop button { align-items: center; gap: 0.5rem; width: 100%; min-height: 5rem; text-align: center; }
   .stop-dot { width: 1.9rem; height: 1.9rem; margin: 0; border-width: 6px; }
@@ -535,19 +546,14 @@
   .dark .stop[data-active="true"] .plate { background: var(--panel); color: var(--panel-ink); }
   .plate-name { font-weight: 600; font-size: 0.95rem; }
   .plate-other, .stop[data-active="true"] .plate-tools { display: none; }
-  .stop-detail { order: 4; display: grid; justify-items: start; gap: 0.15rem; min-height: 5.6rem; margin-top: 0.75rem; padding-inline-end: 1.5rem; line-height: 1.4; }
+  .stop-detail { order: 4; margin-bottom: auto; display: grid; justify-items: start; gap: 0.15rem; min-height: 6.1rem; margin-top: 0.75rem; padding-inline-end: 1.5rem; line-height: 1.4; }
   .stop-detail bdi { font-weight: 600; font-size: 1rem; }
   .hero-intro { max-width: 38rem; margin-top: 1.1rem; font-size: 1.15rem; line-height: 1.45; text-wrap: wrap; }
   .hero-foot { flex-direction: column; align-items: stretch; margin-top: 1.25rem; padding: 0; }
   .start { flex: none; max-width: 38rem; }
   :root { --road: 12px; --road-in: 6px; }
   .rail-bus { display: none; }
-  .rail-track, .rail-joint { inset-inline: auto calc(var(--gutter) / 2 - var(--road) / 2); }
-  .rail-joint {
-    display: block; position: absolute; top: -24px; z-index: -1; width: var(--road); height: 25px;
-    background: linear-gradient(90deg, var(--road-edge) 3px, var(--road-base) 3px 9px, var(--road-edge) 9px);
-  }
-  .rail-joint[data-driven="true"] { --road-base: var(--road-fill); }
+  .rail-track, .pin-road { inset-inline: auto calc(var(--gutter) / 2 - var(--road) / 2); }
   .road-stage { scroll-margin-top: calc(var(--gutter) / 2); scroll-margin-bottom: 2.25rem; }
   .rail-track::after, .rail .project::after {
     content: "";
@@ -632,6 +638,7 @@
   .start { padding: 0.9rem 1.1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .hero-pin { --drive: 0px; }
   .rail-bus { display: none; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
@@ -749,6 +756,7 @@ body { background: var(--page); color: var(--page-ink); }
   .nav-theme { border-block-start-color: var(--rule); }
 }
 @media (max-width: 380px) {
+  .stop-detail { min-height: 7.2rem; }
   .start input { padding-inline: 0.75rem; font-size: 1rem; }
 }
 @media (max-width: 400px) {

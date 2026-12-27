@@ -57,7 +57,8 @@ const HeroRoute = ({ stage, onLeave }: { stage: HTMLElement | null; onLeave: (go
   const use3d = can3d && !still;
 
   /** The bus's place on the line, 0 to 1. The road, the picture and the 3D bus all follow it. */
-  const travel = useSpring(0, { stiffness: 130, damping: 26, restDelta: 0.0003, restSpeed: 0.001 });
+  // Heavy enough to pull away and brake like a bus, damped so it never rolls back past a stop.
+  const travel = useSpring(0, { stiffness: 80, damping: 20, mass: 1.2, restDelta: 0.0003, restSpeed: 0.001 });
   const driven = useRef<SVGPathElement>(null);
   const across = useRef<HTMLImageElement>(null);
   const down = useRef<HTMLImageElement>(null);
@@ -72,6 +73,7 @@ const HeroRoute = ({ stage, onLeave }: { stage: HTMLElement | null; onLeave: (go
 
     const measure = () => {
       const box = stage.getBoundingClientRect();
+      stage.style.setProperty("--hero-h", `${box.height}px`);
       const stops: Point[] = [];
       for (const dot of dots.current) {
         if (!dot) return;
@@ -124,7 +126,7 @@ const HeroRoute = ({ stage, onLeave }: { stage: HTMLElement | null; onLeave: (go
   // Scrolling, or a picked stop, sets where the bus should be.
   useEffect(() => {
     if (!stage || !drawn) return;
-    const { route, stops, height, width } = drawn;
+    const { route, width } = drawn;
     const stands = standAt(drawn);
     const total = route.lengths[route.lengths.length - 1];
 
@@ -132,11 +134,13 @@ const HeroRoute = ({ stage, onLeave }: { stage: HTMLElement | null; onLeave: (go
       if (picked !== null) return stands[picked] / total;
       if (still) return stands[0] / total;
       const view = window.innerHeight;
-      const top = stage.getBoundingClientRect().top + window.scrollY;
-      const from = Math.max(0, top + stops[0].y - view * 0.78);
-      const to = Math.max(from + 240, top + height - view * 0.5);
-      const share = [0, 0.2, 0.4, 0.6, 0.8, 1];
-      return follow(window.scrollY, share.map((part) => from + (to - from) * part), [...stands, total]) / total;
+      // The panel holds still for the length of the pin while the bus calls at every stop,
+      // then moves on, and the bus drives off its end.
+      const pin = (stage.parentElement ?? stage).getBoundingClientRect();
+      const from = pin.top + window.scrollY - (parseFloat(getComputedStyle(stage).top) || 0);
+      const held = pin.height - stage.offsetHeight;
+      const calls = [0.04, 0.25, 0.47, 0.69, 0.9].map((part) => from + held * part);
+      return follow(window.scrollY, [...calls, from + held + view * 0.45], [...stands, total]) / total;
     };
     const aim = () => (still ? travel.jump(goal()) : travel.set(goal()));
 
@@ -168,13 +172,14 @@ const HeroRoute = ({ stage, onLeave }: { stage: HTMLElement | null; onLeave: (go
     if (!drawn) return;
     const { route, height, wide } = drawn;
     const total = route.lengths[route.lengths.length - 1];
-    const bottom = total - (wide ? TAIL.wide : TAIL.narrow);
+    // One bus at a time: on wide screens the next one waits until this one is out of sight.
+    const gone = total - (wide ? TAIL.wide - 88 : TAIL.narrow + 24);
     const size = busScale(drawn) / STILL_SCALE;
 
     const show = (place: number) => {
       const at = place * total;
       drawRoad(driven.current, place);
-      onLeave(at >= bottom - 24);
+      onLeave(at >= gone);
       if (picked === null) {
         let reached = 0;
         while (reached < route.stops.length - 1 && at >= route.stops[reached + 1] - 14) reached++;

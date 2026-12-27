@@ -9,12 +9,10 @@ interface RailProps {
   children: ReactNode;
   /** False while the bus is still on the road above. */
   running?: boolean;
-  /** The road arrives from a panel above, whose round corner it passes. */
-  joined?: boolean;
 }
 
 /** The road carried down the page. It fills behind a bus that rides it as you scroll. */
-const Rail = ({ children, running = true, joined = false }: RailProps) => {
+const Rail = ({ children, running = true }: RailProps) => {
   const still = useReducedMotion() ?? false;
   /** Phones have the road but no bus on it, so nothing there needs shaking. */
   const wide = useWideScreen();
@@ -81,7 +79,6 @@ const Rail = ({ children, running = true, joined = false }: RailProps) => {
 
   return (
     <div className='rail'>
-      {joined && <div className='rail-joint' data-driven={running && !still} aria-hidden='true' />}
       <div className='rail-track' ref={track} aria-hidden='true'>
         <i className='rail-fill' ref={fill} />
         <svg className='rail-bus' ref={bus} data-running={running} viewBox='0 0 56 112'>

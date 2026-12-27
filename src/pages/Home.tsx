@@ -57,6 +57,8 @@ const Home = () => {
     <>
       <PageMeta page='home' />
 
+      <div className='hero-pin'>
+      <div className='pin-road' data-driven={leaving} aria-hidden='true' />
       <section className='hero' ref={setHero}>
         <h1>
           <span>{c.hero.line1}</span> <span>{c.hero.line2}</span>
@@ -72,8 +74,9 @@ const Home = () => {
         </Link>
         {wide ? [route, startPanel] : [startPanel, route]}
       </section>
+      </div>
 
-      <Rail running={leaving} joined>
+      <Rail running={leaving}>
         <section className='band band-work' id='portfolio'>
           <div className='shell rail-shell'>
             <h2 className='title-lg'>{c.work.title}</h2>

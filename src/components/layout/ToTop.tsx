@@ -18,7 +18,9 @@ const ToTop = () => {
       const typing = document.activeElement?.matches("input, textarea") ?? false;
       const form = document.querySelector(".form");
       const inTheWay = window.innerWidth < 1000 && form !== null && isOnScreen(form);
-      setShown(window.scrollY > window.innerHeight / 2 && !typing && !inTheWay);
+      // The first panel holds still while the bus drives; the button waits until it moves on.
+      const hero = document.querySelector(".hero")?.getBoundingClientRect().bottom ?? 0;
+      setShown(window.scrollY > window.innerHeight / 2 && hero < window.innerHeight * 0.75 && !typing && !inTheWay);
       // At the end of the page it rests on the footer instead of covering it.
       const footer = document.querySelector(".footer")?.getBoundingClientRect().top ?? window.innerHeight;
       const lift = `${Math.max(0, Math.round(window.innerHeight - footer))}px`;
