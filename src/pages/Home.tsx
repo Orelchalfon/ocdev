@@ -10,9 +10,11 @@ import Rail from "../components/route/Rail";
 import Timetable from "../components/Timetable";
 import Projects from "../components/work/Projects";
 import { useLanguage } from "../hooks/useLanguage";
+import { useWideScreen } from "../hooks/useWideScreen";
 
 const Home = () => {
   const { c } = useLanguage();
+  const wide = useWideScreen();
   /** Held in state so the route is measured once the section is really in the page. */
   const [hero, setHero] = useState<HTMLElement | null>(null);
   const [idea, setIdea] = useState("");
@@ -36,6 +38,28 @@ const Home = () => {
     requestAnimationFrame(() => goToForm(idea.trim() ? "name" : "message"));
   };
 
+  /** Phones show the start panel above the stops, so the reading and Tab order follow. */
+  const route = <HeroRoute key='route' stage={hero} leaving={leaving} />;
+  const startPanel = (
+    <div className='hero-foot' key='start'>
+      <form className='start' onSubmit={start}>
+        <label htmlFor='idea'>{c.hero.ask}</label>
+        <div>
+          <input
+            id='idea'
+            name='idea'
+            dir={idea ? "auto" : undefined}
+            value={idea}
+            onChange={(event) => setIdea(event.target.value)}
+            placeholder={c.hero.placeholder}
+            autoComplete='off'
+          />
+          <button type='submit' className='btn'>{c.hero.cta}</button>
+        </div>
+      </form>
+    </div>
+  );
+
   return (
     <>
       <PageMeta page='home' />
@@ -45,24 +69,7 @@ const Home = () => {
           <span>{c.hero.line1}</span> <span>{c.hero.line2}</span>
         </h1>
         <p className='hero-intro'>{c.hero.intro}</p>
-        <HeroRoute stage={hero} leaving={leaving} />
-        <div className='hero-foot'>
-          <form className='start' onSubmit={start}>
-            <label htmlFor='idea'>{c.hero.ask}</label>
-            <div>
-              <input
-                id='idea'
-                name='idea'
-                dir={idea ? "auto" : undefined}
-                value={idea}
-                onChange={(event) => setIdea(event.target.value)}
-                placeholder={c.hero.placeholder}
-                autoComplete='off'
-              />
-              <button type='submit' className='btn'>{c.hero.cta}</button>
-            </div>
-          </form>
-        </div>
+        {wide ? [route, startPanel] : [startPanel, route]}
       </section>
 
       <Rail running={leaving}>

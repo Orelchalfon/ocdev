@@ -14,7 +14,7 @@
     },
     "about": {
       "title": "About | Orel Chalfon",
-      "description": "Orel Chalfon is a full-stack developer in Israel working with MERN, C#/.NET, SQL Server and React Native."
+      "description": "Orel Chalfon is a full-stack developer in Israel working with React, Node.js, C#/.NET, SQL Server, Supabase and React Native."
     },
     "contact": {
       "title": "Contact | Orel Chalfon",
@@ -42,11 +42,11 @@
     "label": "Choose a stop to see what I use there",
     "database": {
       "name": "Database",
-      "tools": "Supabase, MongoDB"
+      "tools": "Supabase, MongoDB, SQL Server"
     },
     "server": {
       "name": "Server",
-      "tools": "Node.js, Express"
+      "tools": "Node.js, Express, C#/.NET"
     },
     "web": {
       "name": "Web",
@@ -70,9 +70,9 @@
     "cta": "Start with Orel"
   },
   "work": {
-    "title": "See the line at work",
-    "intro": "Kasp is live, and the stops mark the parts I built.",
-    "all": "See more of Kasp",
+    "title": "A live product I built",
+    "intro": "Kasp is online and open to families. The stops mark the parts I built.",
+    "all": "How Kasp works",
     "served": "Stops on this project",
     "notServed": "not on this project",
     "live": "Open the live product",
@@ -80,7 +80,7 @@
     "kasp": {
       "name": "Kasp",
       "summary": "Families teach children to save, one task at a time.",
-      "detail": "Parents set tasks, children earn virtual coins, and a share of every reward goes to savings. It also has goals, quizzes and a voice tutor, all in Hebrew.",
+      "detail": "Parents set tasks, children earn virtual coins, and a share of every reward goes to savings. It is in Hebrew, designed for the phone first, and runs in the browser.",
       "status": "Live",
       "caption": "From the live site.",
       "alt": "Kasp home page in Hebrew, with a child's coin balance and a list of completed tasks",
@@ -89,25 +89,34 @@
       "features": [
         {
           "image": "savings",
-          "title": "Automatic savings",
-          "alt": "A child's savings of 34 coins with three recent deposits"
+          "title": "Savings that happen by themselves",
+          "text": "A parent sets a percentage once. Coins arrive only after the parent approves the task, and that share goes straight to savings.",
+          "alt": "A finished task worth 10 coins waiting for approval: 9 go to the wallet and 1 to savings"
         },
         {
-          "image": "goals",
-          "title": "Goals to save for",
-          "alt": "Two savings goals, a bicycle and a game, with progress bars"
+          "image": "tutor",
+          "title": "A tutor that talks",
+          "text": "The child has a real voice conversation. The parent picks the topic and the personality, and can read the transcript afterwards.",
+          "alt": "The voice tutor, a round blue face, above a sample conversation about saving coins"
         },
         {
           "image": "quiz",
           "title": "Quizzes that earn coins",
-          "alt": "A maths question with four answers and coins for passing the quiz"
+          "text": "Five questions matched to the child’s age and grade. A score of 80% earns coins, once per topic each day.",
+          "alt": "A maths question with four answers, passed for 5 coins"
+        },
+        {
+          "image": "goals",
+          "title": "A goal for every child",
+          "text": "Every child has a wallet, savings and goals of their own, with no limit on children in a family.",
+          "alt": "Two savings goals, a bicycle and a game, with progress bars"
         }
       ]
     },
     "stack": "Built with"
   },
   "timetable": {
-    "title": "What happens at each stop",
+    "title": "What I can build for you",
     "intro": "Take the whole route, or only the part you are missing.",
     "stop": "Stop",
     "what": "What I do",
@@ -120,13 +129,13 @@
     "more": "See all services"
   },
   "services": {
-    "title": "Get on at any stop",
-    "intro": "Hire me for a whole product or for one part of an existing one.",
+    "title": "A whole product, or one part",
+    "intro": "Get on at any stop: start something new, or improve what you already have.",
     "items": [
       {
         "stop": "database",
         "title": "Data design",
-        "description": "Structure your data in MongoDB or SQL Server, so the product stays correct as it grows."
+        "description": "Structure your data in Supabase, MongoDB or SQL Server, so the product stays correct as it grows."
       },
       {
         "stop": "web",
@@ -174,13 +183,13 @@
     }
   },
   "portfolio": {
-    "title": "Now on the line",
-    "intro": "What Kasp does, which stops I built, and how it looks."
+    "title": "My work: Kasp",
+    "intro": "What it does, how it works, and which parts I built."
   },
   "about": {
-    "title": "The driver is also the mechanic",
-    "p1": "I'm Orel Chalfon, a full-stack developer in Israel. I also work under the name OCD{ev}.",
-    "p2": "I work with MongoDB, Express, React and Node.js, with C#/.NET and SQL Server, and with React Native for mobile. I build in Hebrew and English, and I treat right-to-left as a layout of its own.",
+    "title": "I'm Orel Chalfon",
+    "p1": "A full-stack developer in Israel, also working under the name OCD{ev}. On this line, the driver is also the mechanic.",
+    "p2": "I work with React, Node.js, Express, MongoDB and Supabase, with C#/.NET and SQL Server, and with React Native for mobile. I build in Hebrew and English, and I treat right-to-left as a layout of its own.",
     "p3": "For you that means one conversation. The person who hears what you need also designs the data, writes the server and builds the screen.",
     "linksTitle": "Find me elsewhere"
   },

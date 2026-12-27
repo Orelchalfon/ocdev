@@ -1,7 +1,7 @@
 export const site = {
   email: "orelchalfon12@gmail.com",
   phoneHref: "tel:+972526365123",
-  mapHref: "https://www.google.com/maps/search/?api=1&query=32.3518,34.9521",
+  mapHref: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("אבני חפץ")}`,
   github: "https://github.com/orelchalfon",
   kasp: "https://kasp-web.kasp.workers.dev/",
   linkedin: "https://www.linkedin.com/in/orelchalfon",

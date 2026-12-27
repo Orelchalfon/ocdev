@@ -1,5 +1,5 @@
 import { MotionConfig } from "framer-motion";
-import { Suspense, useLayoutEffect } from "react";
+import { Suspense } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import {
   useOutboundClickTracking,
@@ -8,6 +8,7 @@ import {
   useSearchTracking,
 } from "../hooks/useAnalytics";
 import { useLanguage } from "../hooks/useLanguage";
+import { usePageArrival } from "../hooks/usePageArrival";
 import ErrorBoundary from "./ErrorBoundary";
 import ActionBar from "./layout/ActionBar";
 import Footer from "./layout/Footer";
@@ -22,9 +23,7 @@ const Layout = () => {
   useOutboundClickTracking();
   useSearchTracking();
 
-  useLayoutEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }, [pathname]);
+  usePageArrival();
 
   return (
     <MotionConfig reducedMotion='user'>

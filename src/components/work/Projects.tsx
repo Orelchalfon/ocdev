@@ -41,7 +41,7 @@ const Projects = ({ brief = false }: { brief?: boolean }) => {
         </div>
         <figure>
           <a className={brief ? "screens" : "screens screens-single"} href={site.kasp} target='_blank' rel='noopener noreferrer'>
-            <img className='screen-wide' src='/work/kasp.webp' alt={kasp.alt} width={1360} height={680} loading='lazy' />
+            <img className='screen-wide' src='/work/kasp.webp' alt={kasp.alt} width={1360} height={620} loading='lazy' />
             {/* Phones show one screen, so it is the one that says what Kasp is. */}
             <picture>
               <source media='(max-width: 820px)' srcSet='/work/kasp-phone.webp' />
@@ -63,10 +63,13 @@ const Projects = ({ brief = false }: { brief?: boolean }) => {
         </div>
         {!brief && (
           <ul className='features'>
-            {kasp.features.map(({ image, title, alt }) => (
+            {kasp.features.map(({ image, title, text, alt }) => (
               <li key={image}>
-                <h4>{title}</h4>
-                <img src={`/work/kasp-${image}.webp`} alt={alt} width={780} height={760} loading='lazy' />
+                <div>
+                  <h4>{title}</h4>
+                  <p>{text}</p>
+                </div>
+                <img src={`/work/kasp-${image}.webp`} alt={alt} width={780} height={860} loading='lazy' />
               </li>
             ))}
           </ul>
