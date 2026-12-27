@@ -1,4 +1,5 @@
 import { Canvas, GroupProps, useFrame, useThree } from "@react-three/fiber";
+import { MotionValue } from "framer-motion";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -108,7 +109,7 @@ const Bus = ({ wheels }: { wheels: React.MutableRefObject<THREE.Group[]> }) => {
         <meshStandardMaterial color='#131a29' roughness={0.12} metalness={0.3} />
       </RoundedBox>
       <RoundedBox args={[3, 9, WIDTH - 24]} radius={1.4} position={[LENGTH / 2 + 0.5, 70, 0]}>
-        <meshBasicMaterial color='#e05d38' toneMapped={false} />
+        <meshBasicMaterial color='#ff8463' toneMapped={false} />
       </RoundedBox>
       <RoundedBox args={[3, 20, WIDTH - 18]} radius={1.4} position={[-LENGTH / 2, 56, 0]}>
         <meshStandardMaterial color='#131a29' roughness={0.12} metalness={0.3} />
@@ -151,39 +152,39 @@ const Bus = ({ wheels }: { wheels: React.MutableRefObject<THREE.Group[]> }) => {
 
 interface SceneProps {
   route: RouteShape;
-  active: number;
-  /** Drives the bus off the end of the line. */
-  leaving: boolean;
+  /** Position along the line, 0 to 1. Everything that rides the line reads this. */
+  travel: MotionValue<number>;
   scale: number;
-  /** Stop to set off from, or null to arrive from the start of the line. */
-  from: number | null;
 }
 
-const Drive = ({ route, active, leaving, scale, from }: SceneProps) => {
+const Drive = ({ route, travel, scale }: SceneProps) => {
   const bus = useRef<THREE.Group>(null);
   const wheels = useRef<THREE.Group[]>([]);
   const { size, invalidate } = useThree();
-  /** Travel is stored as a fraction of the line so resizing keeps the bus in place. */
-  const progress = useRef<number | null>(null);
+  const last = useRef<number | null>(null);
+  const shake = useRef(0);
   const total = route.lengths[route.lengths.length - 1];
-  const target = leaving ? 1 : route.stops[active] / total;
 
-  useEffect(() => invalidate(), [invalidate, route, target, size, scale]);
+  useEffect(() => invalidate(), [invalidate, route, size, scale]);
+  useEffect(() => travel.on("change", () => invalidate()), [travel, invalidate]);
 
-  useFrame((_, delta) => {
+  useFrame((_, elapsed) => {
     if (!bus.current) return;
-    if (progress.current === null) progress.current = from === null ? target * 0.3 : route.stops[from] / total;
-    const before = progress.current;
-    const next = THREE.MathUtils.damp(before, target, leaving ? 5 : 2.6, Math.min(delta, 0.1));
-    const settled = Math.abs(next - target) * total < 0.4;
-    progress.current = settled ? target : next;
+    const delta = Math.min(elapsed, 0.1);
+    const at = travel.get() * total;
+    const moved = at - (last.current ?? at);
+    last.current = at;
 
-    const { x, y, dx, dy } = sampleRoute(route, progress.current * total);
-    bus.current.position.set(x - size.width / 2, 0, (y - size.height / 2) / SIN);
-    bus.current.rotation.y = -Math.atan2(dy / SIN, dx);
-    const roll = ((progress.current - before) * total) / (14 * scale);
-    wheels.current.forEach((wheel) => (wheel.rotation.z -= roll));
-    if (!settled) invalidate();
+    // The road is felt only while driving, and more at speed.
+    shake.current = THREE.MathUtils.damp(shake.current, Math.min(1, Math.abs(moved) / delta / 260), 9, delta);
+    if (shake.current < 0.02) shake.current = 0;
+    const bump = (Math.sin(at / 11) * 0.6 + Math.sin(at / 6.3) * 0.4) * shake.current;
+
+    const { x, y, dx, dy } = sampleRoute(route, at);
+    bus.current.position.set(x - size.width / 2, bump * 2.6, (y - size.height / 2) / SIN);
+    bus.current.rotation.set(0, -Math.atan2(dy / SIN, dx), Math.sin(at / 15) * 0.014 * shake.current);
+    wheels.current.forEach((wheel) => (wheel.rotation.z -= moved / (14 * scale)));
+    if (shake.current) invalidate();
   });
 
   return (

@@ -4,6 +4,7 @@ import { useLanguage } from "../../hooks/useLanguage";
 import { useTheme } from "../../hooks/useTheme";
 import { goToForm } from "../contact/goToForm";
 import Icon from "../Icon";
+import ArrowButton from "../ui/ArrowButton";
 
 const links = [
   { to: "/services", key: "services" },
@@ -59,15 +60,15 @@ const Header = () => {
           </button>
         </nav>
         <div className='header-tools'>
-          <Link
-            className='btn header-cta'
+          <ArrowButton
+            className='header-cta'
             to='/contact'
             onClick={(event) => {
               if (goToForm("message")) event.preventDefault();
             }}
           >
             {c.hero.cta}
-          </Link>
+          </ArrowButton>
           <button type='button' className='tool tool-text' lang={language === "en" ? "he" : "en"} onClick={toggleLanguage}>
             {language === "en" ? "עברית" : "English"}
           </button>

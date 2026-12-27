@@ -82,3 +82,22 @@ export const sampleRoute = ({ points, lengths }: RouteShape, distance: number) =
     dy: (b.y - a.y) / segment,
   };
 };
+
+/** Fills the road from its start up to a fraction of its length. */
+export const drawRoad = (path: SVGPathElement | null, fraction: number) => {
+  const offset = (1 - Math.min(1, Math.max(0, fraction))).toFixed(4);
+  // Repainting the road costs more than asking whether it moved.
+  if (path && path.getAttribute("stroke-dashoffset") !== offset) path.setAttribute("stroke-dashoffset", offset);
+};
+
+/** Reads a value off a line through points; `xs` must rise. Holds at both ends. */
+export const follow = (x: number, xs: number[], ys: number[]) => {
+  if (x <= xs[0]) return ys[0];
+  for (let i = 1; i < xs.length; i++) {
+    if (x <= xs[i]) return ys[i - 1] + ((x - xs[i - 1]) / (xs[i] - xs[i - 1])) * (ys[i] - ys[i - 1]);
+  }
+  return ys[ys.length - 1];
+};
+
+/** Height of the bus on screen as it rides the line down a page, as a share of the window. */
+export const RIDE_AT = 0.42;
