@@ -1,5 +1,4 @@
-import emailjs from "@emailjs/browser";
-import { ChangeEvent, FormEvent, useRef, useState } from "react";
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import { site } from "../../config/site";
 import { useLanguage } from "../../hooks/useLanguage";
 import analyticsService from "../../utils/Analytics/analytics";
@@ -7,6 +6,9 @@ import TrackedForm from "../ui/TrackedForm";
 
 const FORM_NAME = "Contact Form";
 const FORM_ID = "contact-form";
+
+/** Loaded apart from the page: the library throws on import when the browser blocks site data. */
+const loadMailer = () => import("@emailjs/browser");
 
 const empty = { message: "", name: "", email: "" };
 type Field = keyof typeof empty;
@@ -19,6 +21,11 @@ const ContactForm = ({ initialMessage = "" }: { initialMessage?: string }) => {
   const [invalid, setInvalid] = useState<Partial<Record<Field, "required" | "invalidEmail">>>({});
   const [status, setStatus] = useState<Status>("idle");
   const fields = useRef<Partial<Record<Field, HTMLInputElement | HTMLTextAreaElement | null>>>({});
+
+  // Fetched ahead, so sending does not wait for it. A failure is reported on submit.
+  useEffect(() => {
+    loadMailer().catch(() => undefined);
+  }, []);
 
   const change = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const name = event.target.name as Field;
@@ -45,6 +52,7 @@ const ContactForm = ({ initialMessage = "" }: { initialMessage?: string }) => {
 
     setStatus("sending");
     try {
+      const { default: emailjs } = await loadMailer();
       const result = await emailjs.send(
         "ocdev_services",
         "template_orelyofolio",

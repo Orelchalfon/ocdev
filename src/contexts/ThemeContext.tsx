@@ -1,4 +1,5 @@
 import { createContext, ReactNode, useCallback, useLayoutEffect, useMemo, useState } from "react";
+import { readSaved, save } from "../utils/storage";
 
 export type Theme = "light" | "dark";
 
@@ -11,11 +12,11 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 const ThemeContextProvider = ({ children }: { children: ReactNode }) => {
   const [theme, setTheme] = useState<Theme>(() =>
-    localStorage.getItem("theme") === "dark" ? "dark" : "light"
+    readSaved("theme") === "dark" ? "dark" : "light"
   );
 
   useLayoutEffect(() => {
-    localStorage.setItem("theme", theme);
+    save("theme", theme);
     document.documentElement.classList.toggle("dark", theme === "dark");
     document
       .querySelector('meta[name="theme-color"]')
