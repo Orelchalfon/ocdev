@@ -1,9 +1,10 @@
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion, useSpring } from "framer-motion";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { stopIds } from "../../config/site";
 import { useLanguage } from "../../hooks/useLanguage";
 import ErrorBoundary from "../ErrorBoundary";
-import { buildRoute, Point, RouteShape } from "./geometry";
+import { buildRoute, drawRoad, follow, Point, RouteShape, sampleRoute } from "./geometry";
+import Road from "./Road";
 
 const BusScene = lazy(() => import("./BusScene"));
 
@@ -19,9 +20,6 @@ const canUseWebGL = () => {
 const savesData = () =>
   (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ?? false;
 
-/** Where the bus waits before anyone picks a stop. */
-const FIRST_STOP = 2;
-
 interface Drawn {
   route: RouteShape;
   width: number;
@@ -30,20 +28,26 @@ interface Drawn {
   stops: Point[];
 }
 
+/** How far the line runs on below the panel, so the bus drives out of sight. */
+const TAIL = { wide: 130, narrow: 70 };
+
 const busScale = ({ wide, width }: Drawn) => (wide ? Math.min(1.12, width / 1290) : 0.5);
 /** The scale at which the pictures in public/bus were taken. */
 const STILL_SCALE = 1440 / 1290;
+/** Where the bus stands at each stop. At the first it pulls up just far enough to be wholly in view. */
+const standAt = (drawn: Drawn) =>
+  drawn.route.stops.map((at, index) => (index ? at : Math.max(at, 60 + 92 * busScale(drawn) + (drawn.wide ? 14 : 2))));
 
 /**
  * The route line and its five stops. The stops are ordinary page elements; the
  * line and the bus are drawn from where the browser actually placed them, so
  * the same code serves both reading directions and every width.
  */
-const HeroRoute = ({ stage, leaving }: { stage: HTMLElement | null; leaving: boolean }) => {
+const HeroRoute = ({ stage, onLeave }: { stage: HTMLElement | null; onLeave: (gone: boolean) => void }) => {
   const { c, other, language } = useLanguage();
   const still = useReducedMotion() ?? false;
   const dots = useRef<(HTMLSpanElement | null)[]>([]);
-  const [active, setActive] = useState(FIRST_STOP);
+  const [active, setActive] = useState(0);
   const [drawn, setDrawn] = useState<Drawn | null>(null);
   const [webgl] = useState(canUseWebGL);
   const [ready, setReady] = useState(false);
@@ -52,11 +56,24 @@ const HeroRoute = ({ stage, leaving }: { stage: HTMLElement | null; leaving: boo
   const [can3d] = useState(() => webgl && !savesData());
   const use3d = can3d && !still;
 
+  /** The bus's place on the line, 0 to 1. The road, the picture and the 3D bus all follow it. */
+  // Heavy enough to pull away and brake like a bus, damped so it never rolls back past a stop.
+  const travel = useSpring(0, { stiffness: 80, damping: 20, mass: 1.2, restDelta: 0.0003, restSpeed: 0.001 });
+  const driven = useRef<SVGPathElement>(null);
+  const across = useRef<HTMLImageElement>(null);
+  const down = useRef<HTMLImageElement>(null);
+  /** A stop someone picked. It holds the bus until the next scroll. */
+  const [picked, setPicked] = useState<number | null>(null);
+  const pickedAt = useRef({ time: 0, y: 0 });
+  const scrolledAt = useRef(-1000);
+  const placedFor = useRef("");
+
   useLayoutEffect(() => {
     if (!stage) return;
 
     const measure = () => {
       const box = stage.getBoundingClientRect();
+      stage.style.setProperty("--hero-h", `${box.height}px`);
       const stops: Point[] = [];
       for (const dot of dots.current) {
         if (!dot) return;
@@ -75,7 +92,7 @@ const HeroRoute = ({ stage, leaving }: { stage: HTMLElement | null; leaving: boo
           { x: start, y: first.y },
           { x: last.x - forward * drop, y: first.y },
           { x: last.x, y: first.y + drop },
-          { x: last.x, y: box.height + 130 },
+          { x: last.x, y: box.height + TAIL.wide },
         ];
       } else {
         // Turns down in the page gutter, where the rail picks the line up.
@@ -84,7 +101,7 @@ const HeroRoute = ({ stage, leaving }: { stage: HTMLElement | null; leaving: boo
         corners = [
           { x: start, y: first.y },
           { x: rail, y: first.y },
-          { x: rail, y: box.height + 70 },
+          { x: rail, y: box.height + TAIL.narrow },
         ];
       }
       setDrawn({ route: buildRoute(corners, wide ? 110 : 26, stops), width: box.width, height: box.height, wide, stops });
@@ -106,20 +123,95 @@ const HeroRoute = ({ stage, leaving }: { stage: HTMLElement | null; leaving: boo
     return () => window.clearTimeout(timer);
   }, [use3d, wide]);
 
+  // Scrolling, or a picked stop, sets where the bus should be.
+  useEffect(() => {
+    if (!stage || !drawn) return;
+    const { route, width } = drawn;
+    const stands = standAt(drawn);
+    const total = route.lengths[route.lengths.length - 1];
+
+    const goal = () => {
+      if (picked !== null) return stands[picked] / total;
+      if (still) return stands[0] / total;
+      const view = window.innerHeight;
+      // The panel holds still for the length of the pin while the bus calls at every stop,
+      // then moves on, and the bus drives off its end.
+      const pin = (stage.parentElement ?? stage).getBoundingClientRect();
+      const from = pin.top + window.scrollY - (parseFloat(getComputedStyle(stage).top) || 0);
+      const held = pin.height - stage.offsetHeight;
+      const calls = [0.04, 0.25, 0.47, 0.69, 0.9].map((part) => from + held * part);
+      return follow(window.scrollY, [...calls, from + held + view * 0.45], [...stands, total]) / total;
+    };
+    const aim = () => (still ? travel.jump(goal()) : travel.set(goal()));
+
+    // A first drawing, a new width or a new language places the bus; nothing drives there.
+    const place = `${language} ${width}`;
+    if (placedFor.current !== place) {
+      placedFor.current = place;
+      travel.jump(goal());
+    } else aim();
+
+    const onScroll = () => {
+      const now = performance.now();
+      scrolledAt.current = now;
+      if (picked === null) return aim();
+      // Focus can scroll the page by itself; that is not the visitor driving on.
+      if (now - pickedAt.current.time < 500) pickedAt.current.y = window.scrollY;
+      else if (Math.abs(window.scrollY - pickedAt.current.y) > 8) setPicked(null);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", aim);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", aim);
+    };
+  }, [stage, drawn, picked, still, travel, language]);
+
+  // Whatever moves the bus, the page follows it here without rendering again.
+  useLayoutEffect(() => {
+    if (!drawn) return;
+    const { route, height, wide } = drawn;
+    const total = route.lengths[route.lengths.length - 1];
+    // One bus at a time: on wide screens the next one waits until this one is out of sight.
+    const gone = total - (wide ? TAIL.wide - 88 : TAIL.narrow + 24);
+    const size = busScale(drawn) / STILL_SCALE;
+
+    const show = (place: number) => {
+      const at = place * total;
+      drawRoad(driven.current, place);
+      onLeave(at >= gone);
+      if (picked === null) {
+        let reached = 0;
+        while (reached < route.stops.length - 1 && at >= route.stops[reached + 1] - 14) reached++;
+        setActive(reached);
+      }
+      if (!across.current || !down.current) return;
+      const { x, y, dx, dy } = sampleRoute(route, at);
+      const bump = Math.sin(at / 7) * 1.5 * Math.min(1, Math.abs(travel.getVelocity() * total) / 260);
+      const turned = Math.abs(dy) > Math.abs(dx);
+      for (const [image, shown] of [[across.current, !turned], [down.current, turned]] as const) {
+        image.style.visibility = shown && y < height + 60 ? "visible" : "hidden";
+        image.style.transform = `translate(${x.toFixed(1)}px, ${(y + bump).toFixed(1)}px) translate(-50%, -50%) scale(${size})`;
+      }
+    };
+    show(travel.get());
+    return travel.on("change", show);
+  }, [drawn, picked, ready, travel, onLeave]);
+
   const choose = (index: number) => {
+    pickedAt.current = { time: performance.now(), y: window.scrollY };
+    setPicked(index);
     setActive(index);
     if (use3d) setLoad3d(true);
   };
-
-  const parked = use3d ? FIRST_STOP : active;
+  /** Stops also slide under a resting mouse while the page scrolls; that is not a choice. */
+  const hover = (index: number) => {
+    if (performance.now() - scrolledAt.current > 300) choose(index);
+  };
 
   return (
     <>
-      {drawn && (
-        <svg className='route-line' width={drawn.width} height={drawn.height} aria-hidden='true'>
-          <path d={drawn.route.d} />
-        </svg>
-      )}
+      {drawn && <Road d={drawn.route.d} width={drawn.width} height={drawn.height} ref={driven} />}
 
       <ul className='stops' aria-label={c.stops.label}>
         {stopIds.map((id, index) => (
@@ -128,7 +220,7 @@ const HeroRoute = ({ stage, leaving }: { stage: HTMLElement | null; leaving: boo
               type='button'
               aria-pressed={index === active}
               onClick={() => choose(index)}
-              onPointerEnter={(event) => event.pointerType === "mouse" && choose(index)}
+              onPointerEnter={(event) => event.pointerType === "mouse" && hover(index)}
               onFocus={() => choose(index)}
             >
               <span className='stop-dot' ref={(node) => (dots.current[index] = node)} />
@@ -146,24 +238,16 @@ const HeroRoute = ({ stage, leaving }: { stage: HTMLElement | null; leaving: boo
         ))}
       </ul>
 
-      <p className='stop-detail' aria-live='polite'>
+      <p className='stop-detail' aria-live={picked === null ? "off" : "polite"}>
         <span>{c.timetable[stopIds[active]]}</span>
         <bdi>{c.stops[stopIds[active]].tools}</bdi>
       </p>
 
       {drawn && !ready && (!use3d || !drawn.wide) && (
-        <img
-          className='bus-still'
-          src={`/bus/bus-${parked === stopIds.length - 1 && drawn.wide ? "down" : language === "he" ? "rtl" : "ltr"}.webp`}
-          alt=''
-          width={240}
-          height={240}
-          style={{
-            left: drawn.stops[parked].x,
-            top: drawn.stops[parked].y,
-            transform: `translate(-50%, -50%) scale(${busScale(drawn) / STILL_SCALE})`,
-          }}
-        />
+        <>
+          <img className='bus-still' ref={across} src={`/bus/bus-${language === "he" ? "rtl" : "ltr"}.webp`} alt='' width={240} height={240} />
+          <img className='bus-still' ref={down} src='/bus/bus-down.webp' alt='' width={240} height={240} />
+        </>
       )}
 
       {drawn && load3d && use3d && (
@@ -173,10 +257,8 @@ const HeroRoute = ({ stage, leaving }: { stage: HTMLElement | null; leaving: boo
               <BusScene
                 key={language}
                 route={drawn.route}
-                active={active}
-                leaving={leaving}
+                travel={travel}
                 scale={busScale(drawn)}
-                from={drawn.wide ? null : FIRST_STOP}
                 onReady={() => setReady(true)}
               />
             </Suspense>

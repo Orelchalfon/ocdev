@@ -1,6 +1,6 @@
-import { Link } from "react-router-dom";
 import PageMeta from "../components/PageMeta";
 import Rail from "../components/route/Rail";
+import ArrowButton from "../components/ui/ArrowButton";
 import { site } from "../config/site";
 import { useLanguage } from "../hooks/useLanguage";
 
@@ -33,7 +33,7 @@ const About = () => {
       <section className='band band-end band-short'>
         <div className='shell closing'>
           <h2 className='title-lg'>{c.contact.title}</h2>
-          <Link className='btn' to='/contact'>{c.hero.cta}</Link>
+          <ArrowButton to='/contact'>{c.hero.cta}</ArrowButton>
         </div>
       </section>
     </>

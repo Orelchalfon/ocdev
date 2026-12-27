@@ -13,6 +13,7 @@ import ErrorBoundary from "./ErrorBoundary";
 import ActionBar from "./layout/ActionBar";
 import Footer from "./layout/Footer";
 import Header from "./layout/Header";
+import ToTop from "./layout/ToTop";
 
 const Layout = () => {
   const { c } = useLanguage();
@@ -46,6 +47,7 @@ const Layout = () => {
       </main>
       <Footer />
       <ActionBar key={`bar${pathname}`} />
+      <ToTop />
     </MotionConfig>
   );
 };

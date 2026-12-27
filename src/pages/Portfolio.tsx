@@ -1,7 +1,8 @@
 import { useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import PageMeta from "../components/PageMeta";
 import Rail from "../components/route/Rail";
+import ArrowButton from "../components/ui/ArrowButton";
 import Projects from "../components/work/Projects";
 import { useLanguage } from "../hooks/useLanguage";
 
@@ -33,7 +34,7 @@ const Portfolio = () => {
       <section className='band band-end band-short'>
         <div className='shell closing'>
           <h2 className='title-lg'>{c.contact.title}</h2>
-          <Link className='btn' to='/contact'>{c.hero.cta}</Link>
+          <ArrowButton to='/contact'>{c.hero.cta}</ArrowButton>
         </div>
       </section>
     </>

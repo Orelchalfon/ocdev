@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
 import ContactForm from "../components/contact/ContactForm";
 import { goToForm } from "../components/contact/goToForm";
@@ -7,6 +7,7 @@ import Icon from "../components/Icon";
 import PageMeta from "../components/PageMeta";
 import HeroRoute from "../components/route/HeroRoute";
 import Rail from "../components/route/Rail";
+import ArrowButton from "../components/ui/ArrowButton";
 import Timetable from "../components/Timetable";
 import Projects from "../components/work/Projects";
 import { useLanguage } from "../hooks/useLanguage";
@@ -23,14 +24,6 @@ const Home = () => {
 
   /** One bus: it leaves the hero as the line below takes over. */
   const [leaving, setLeaving] = useState(false);
-  useEffect(() => {
-    const check = () => {
-      if (hero) setLeaving(hero.getBoundingClientRect().bottom < window.innerHeight * 0.62);
-    };
-    check();
-    window.addEventListener("scroll", check, { passive: true });
-    return () => window.removeEventListener("scroll", check);
-  }, [hero]);
 
   const start = (event: FormEvent) => {
     event.preventDefault();
@@ -39,7 +32,7 @@ const Home = () => {
   };
 
   /** Phones show the start panel above the stops, so the reading and Tab order follow. */
-  const route = <HeroRoute key='route' stage={hero} leaving={leaving} />;
+  const route = <HeroRoute key='route' stage={hero} onLeave={setLeaving} />;
   const startPanel = (
     <div className='hero-foot' key='start'>
       <form className='start' onSubmit={start}>
@@ -54,7 +47,7 @@ const Home = () => {
             placeholder={c.hero.placeholder}
             autoComplete='off'
           />
-          <button type='submit' className='btn'>{c.hero.cta}</button>
+          <ArrowButton type='submit'>{c.hero.cta}</ArrowButton>
         </div>
       </form>
     </div>
@@ -64,6 +57,8 @@ const Home = () => {
     <>
       <PageMeta page='home' />
 
+      <div className='hero-pin'>
+      <div className='pin-road' data-driven={leaving} aria-hidden='true' />
       <section className='hero' ref={setHero}>
         <h1>
           <span>{c.hero.line1}</span> <span>{c.hero.line2}</span>
@@ -79,6 +74,7 @@ const Home = () => {
         </Link>
         {wide ? [route, startPanel] : [startPanel, route]}
       </section>
+      </div>
 
       <Rail running={leaving}>
         <section className='band band-work' id='portfolio'>

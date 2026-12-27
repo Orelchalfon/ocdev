@@ -1,11 +1,14 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
 import PageMeta from "../components/PageMeta";
+import ServicesRoad from "../components/route/ServicesRoad";
+import ArrowButton from "../components/ui/ArrowButton";
 import { StopId, stopIds } from "../config/site";
 import { useLanguage } from "../hooks/useLanguage";
 
 const Services = () => {
   const { c } = useLanguage();
   const { services } = c;
+  const [stage, setStage] = useState<HTMLElement | null>(null);
   const byStop = stopIds
     .map((id: StopId) => ({ id, items: services.items.filter((item) => item.stop === id) }))
     .filter((group) => group.items.length);
@@ -13,8 +16,9 @@ const Services = () => {
   return (
     <>
       <PageMeta page='services' />
+      <div className='road-stage' ref={setStage}>
+      <ServicesRoad stage={stage} />
       <section className='page-head services-head'>
-        <div className='joining-line' aria-hidden='true'><i /><i /></div>
         <div className='shell'>
           <h1 className='title-xl'>{services.title}</h1>
           <p className='lede'>{services.intro}</p>
@@ -40,6 +44,7 @@ const Services = () => {
           </ol>
         </div>
       </section>
+      </div>
 
       <section className='band band-green'>
         <div className='shell'>
@@ -58,7 +63,7 @@ const Services = () => {
       <section className='band band-end band-short'>
         <div className='shell closing'>
           <h2 className='title-lg'>{c.contact.title}</h2>
-          <Link className='btn' to='/contact'>{c.hero.cta}</Link>
+          <ArrowButton to='/contact'>{c.hero.cta}</ArrowButton>
         </div>
       </section>
     </>
