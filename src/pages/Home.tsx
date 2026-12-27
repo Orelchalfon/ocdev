@@ -69,6 +69,14 @@ const Home = () => {
           <span>{c.hero.line1}</span> <span>{c.hero.line2}</span>
         </h1>
         <p className='hero-intro'>{c.hero.intro}</p>
+        <Link className='hero-phone' to='/portfolio'>
+          <img src='/work/kasp-phone.webp' alt={c.work.kasp.altPhone} width={780} height={1560} />
+          <span>
+            {c.work.all}
+            <Icon name='arrow' flip />
+          </span>
+          <small>{c.work.kasp.caption}</small>
+        </Link>
         {wide ? [route, startPanel] : [startPanel, route]}
       </section>
 

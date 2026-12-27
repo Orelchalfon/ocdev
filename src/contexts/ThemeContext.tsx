@@ -19,7 +19,7 @@ const ThemeContextProvider = ({ children }: { children: ReactNode }) => {
     document.documentElement.classList.toggle("dark", theme === "dark");
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", theme === "dark" ? "#120e29" : "#1b1638");
+      ?.setAttribute("content", theme === "dark" ? "#1c2433" : "#e8ebed");
   }, [theme]);
 
   const toggleTheme = useCallback(

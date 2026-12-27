@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useLanguage } from "../../hooks/useLanguage";
 import { useTheme } from "../../hooks/useTheme";
+import { goToForm } from "../contact/goToForm";
 import Icon from "../Icon";
 
 const links = [
@@ -16,9 +17,18 @@ const Header = () => {
   const { theme, toggleTheme } = useTheme();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
+  /** Past the top of the page the bar tightens into a floating capsule. */
+  const [floating, setFloating] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => setOpen(false), [pathname]);
+
+  useEffect(() => {
+    const check = () => setFloating(window.scrollY > 16);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -32,10 +42,10 @@ const Header = () => {
   }, [open]);
 
   return (
-    <header className='header'>
+    <header className='header' data-floating={floating}>
       <div className='header-bar'>
         <Link to='/' className='logo' aria-label={`OCD{ev}, ${c.nav.home}`}>
-          <bdi dir='ltr'>OCD{"{ev}"}</bdi>
+          <bdi dir='ltr'>OCD<span>{"{ev}"}</span></bdi>
         </Link>
         <nav id='main-nav' className='nav' data-open={open} aria-label={c.nav.label}>
           {links.map(({ to, key }) => (
@@ -49,6 +59,15 @@ const Header = () => {
           </button>
         </nav>
         <div className='header-tools'>
+          <Link
+            className='btn header-cta'
+            to='/contact'
+            onClick={(event) => {
+              if (goToForm("message")) event.preventDefault();
+            }}
+          >
+            {c.hero.cta}
+          </Link>
           <button type='button' className='tool tool-text' lang={language === "en" ? "he" : "en"} onClick={toggleLanguage}>
             {language === "en" ? "עברית" : "English"}
           </button>
