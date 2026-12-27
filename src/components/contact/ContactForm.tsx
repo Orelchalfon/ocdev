@@ -2,6 +2,7 @@ import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import { site } from "../../config/site";
 import { useLanguage } from "../../hooks/useLanguage";
 import analyticsService from "../../utils/Analytics/analytics";
+import { readSaved, save } from "../../utils/storage";
 import TrackedForm from "../ui/TrackedForm";
 
 const FORM_NAME = "Contact Form";
@@ -12,7 +13,20 @@ const loadMailer = () => import("@emailjs/browser");
 
 const empty = { message: "", name: "", email: "" };
 type Field = keyof typeof empty;
-type Status = "idle" | "sending" | "success" | "error";
+type Status = "idle" | "sending" | "success" | "error" | "wait";
+
+/**
+ * These stop simple bots and repeated sending from this page. They cannot stop
+ * someone calling EmailJS directly; only its own CAPTCHA setting does that.
+ */
+const LIMITS: Record<Field, number> = { message: 4000, name: 100, email: 254 };
+const PAUSE = 60_000;
+const SENT_KEY = "contact-sent-at";
+let sentAt = 0;
+const justSent = () => {
+  const since = Date.now() - Math.max(sentAt, Number(readSaved(SENT_KEY)) || 0);
+  return since >= 0 && since < PAUSE;
+};
 
 const ContactForm = ({ initialMessage = "" }: { initialMessage?: string }) => {
   const { c } = useLanguage();
@@ -20,6 +34,8 @@ const ContactForm = ({ initialMessage = "" }: { initialMessage?: string }) => {
   const [values, setValues] = useState({ ...empty, message: initialMessage });
   const [invalid, setInvalid] = useState<Partial<Record<Field, "required" | "invalidEmail">>>({});
   const [status, setStatus] = useState<Status>("idle");
+  /** Hidden from people. Whatever fills it is a program. */
+  const trap = useRef<HTMLInputElement>(null);
   const fields = useRef<Partial<Record<Field, HTMLInputElement | HTMLTextAreaElement | null>>>({});
 
   // Fetched ahead, so sending does not wait for it. A failure is reported on submit.
@@ -50,6 +66,16 @@ const ContactForm = ({ initialMessage = "" }: { initialMessage?: string }) => {
       return;
     }
 
+    if (justSent()) {
+      setStatus("wait");
+      return;
+    }
+    // Shown as a failure, with the address, in case a real person ever trips it.
+    if (trap.current?.value) {
+      setStatus("error");
+      return;
+    }
+
     setStatus("sending");
     try {
       const { default: emailjs } = await loadMailer();
@@ -68,6 +94,8 @@ const ContactForm = ({ initialMessage = "" }: { initialMessage?: string }) => {
         "ayAReS0YEgu_5jdVT"
       );
       if (result.status !== 200) throw new Error("Failed to send email");
+      sentAt = Date.now();
+      save(SENT_KEY, String(sentAt));
       setStatus("success");
       setValues(empty);
       analyticsService.trackFormEvent({ formName: FORM_NAME, formId: FORM_ID, action: "complete" });
@@ -86,6 +114,7 @@ const ContactForm = ({ initialMessage = "" }: { initialMessage?: string }) => {
       value: values[name],
       onChange: change,
       required: true,
+      maxLength: LIMITS[name],
       "aria-invalid": problem ? true : undefined,
       "aria-describedby": problem ? `contact-${name}-error` : undefined,
       dir: name === "email" ? "ltr" : values[name] ? "auto" : undefined,
@@ -117,11 +146,15 @@ const ContactForm = ({ initialMessage = "" }: { initialMessage?: string }) => {
       {field("message", text.message, { rows: 4 })}
       {field("name", text.name, { autoComplete: "name" })}
       {field("email", text.emailField, { type: "email", autoComplete: "email" })}
+      <div className='sr-only' aria-hidden='true'>
+        <input ref={trap} type='text' name='leave_empty' tabIndex={-1} autoComplete='off' />
+      </div>
       <button type='submit' className='btn' aria-disabled={status === "sending"}>
         {status === "sending" ? text.sending : text.submit}
       </button>
       <div className='form-status' role='status'>
         {status === "success" && <p data-kind='success'>{text.success}</p>}
+        {status === "wait" && <p data-kind='success'>{text.wait}</p>}
         {status === "error" && (
           <p data-kind='error'>
             {text.error} <a href={`mailto:${site.email}`} dir='ltr'>{site.email}</a>

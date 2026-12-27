@@ -209,6 +209,7 @@
       "emailField": "Your email",
       "message": "About your project",
       "submit": "Send message",
+      "wait": "Your last message was sent. You can send another in a minute.",
       "sending": "Sending…",
       "success": "Your message was sent. I'll reply to the email address you gave.",
       "error": "Your message wasn't sent, and your text is still here. Try again, or email me at",
