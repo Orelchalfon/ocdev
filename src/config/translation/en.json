@@ -190,6 +190,8 @@
     "title": "I'm Orel Chalfon",
     "p1": "A full-stack developer in Israel, also working under the name OCD{ev}. On this line, the driver is also the mechanic.",
     "p2": "I work with React, Node.js, Express, MongoDB and Supabase, with C#/.NET and SQL Server, and with React Native for mobile. I build in Hebrew and English, and I treat right-to-left as a layout of its own.",
+    "home": "I'm a full-stack developer in Israel. The person who hears what you need also designs the data, writes the server and builds the screen.",
+    "photoAlt": "Orel Chalfon smiling, in a navy jacket and a white shirt",
     "p3": "For you that means one conversation. The person who hears what you need also designs the data, writes the server and builds the screen.",
     "linksTitle": "Find me elsewhere"
   },

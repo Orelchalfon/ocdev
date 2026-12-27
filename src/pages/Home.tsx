@@ -104,6 +104,28 @@ const Home = () => {
             </Link>
           </div>
         </section>
+
+        <section className='band'>
+          <div className='shell rail-shell person'>
+            <img
+              className='person-photo'
+              src='/work/orel.webp'
+              alt={c.about.photoAlt}
+              width={796}
+              height={796}
+              loading='lazy'
+              decoding='async'
+            />
+            <div>
+              <h2 className='title-lg'>{c.about.title}</h2>
+              <p className='lede'>{c.about.home}</p>
+              <Link className='link' to='/about'>
+                {c.nav.about}
+                <Icon name='arrow' flip />
+              </Link>
+            </div>
+          </div>
+        </section>
       </Rail>
 
       <section className='band band-end' id='contact'>
